@@ -43,17 +43,12 @@ internal class VisitorIdProvider(
         }
 
     init {
-        // One-time reconciliation of the stored visitor id with the "tealium_visitor_id" entry in
-        // the DataLayer. Installs that upgraded from the legacy library on a version before
-        // 1.10.0 ran migration after the VisitorIdProvider was created, leaving a generated id in
-        // [visitorStorage] but the legacy id (which events had already been attributed to) in
-        // the DataLayer. The first launch on 1.10.0 or later adopts the DataLayer value so that
-        // consumers of [currentVisitorId] (VisitorService, Moments API) stay in line with it.
-        // On every later launch the stored id is authoritative and the DataLayer entry is not
-        // read back, so amending it there no longer alters the stored visitor id or identity.
-        // Reconciled before [retrieveIdentityFromDataLayer] so that any stored identity is
-        // relinked to the reconciled id, and so that a genuine identity change detected in the
-        // DataLayer still takes precedence and resets the visitor id afterward.
+        // One-time reconciliation with the DataLayer's "tealium_visitor_id". Legacy migrations on
+        // 1.5.0 through 1.9.x ran after this provider was created, so [visitorStorage] holds a
+        // generated id while the DataLayer holds the legacy id that events were attributed to.
+        // Adopt the DataLayer value once; afterward the stored id is authoritative. Runs before
+        // [retrieveIdentityFromDataLayer] so a stored identity is relinked to the reconciled id
+        // and a genuine identity change still resets the visitor id.
         val dataLayerVisitorId = dataLayer.getString(Dispatch.Keys.TEALIUM_VISITOR_ID)
         val isReconciled = visitorStorage.isVisitorIdReconciled
         when {
