@@ -167,10 +167,12 @@ class Tealium private constructor(
 
     /**
      * Unique string that identifies the user, used by other Tealium Services. This value is
-     * generated upon first launch and remains in the [dataLayer] under the key "tealium_visitor_id"
+     * generated upon first launch, stored persistently, and mirrored into the [dataLayer] under the
+     * key "tealium_visitor_id".
      *
-     * Subsequent launches will take this key from the [dataLayer] so amending it there will affect
-     * attribution of events.
+     * The [dataLayer] entry is only a copy; amending it does not change the visitor id. Use
+     * [resetVisitorId] to generate a new id, or configure [TealiumConfig.visitorIdentityKey] to
+     * have it change with a known identity.
      */
     val visitorId: String
         get() = visitorIdProvider.currentVisitorId
