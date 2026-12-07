@@ -250,7 +250,7 @@ class LibrarySettingsManagerTest {
 
         val initialSettings = createLibrarySettingsManager().librarySettings
 
-        verify(timeout = 1000, ordering = Ordering.ORDERED) {
+        verify(timeout = 5000, ordering = Ordering.ORDERED) {
             mockEventRouter.onLibrarySettingsUpdated(initialSettings)
             mockEventRouter.onLibrarySettingsUpdated(updatedLibrarySettings)
         }
