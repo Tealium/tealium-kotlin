@@ -1,5 +1,5 @@
 # Change Log
-- 1.10.0 Sept 2026
+- 1.10.0 Dec 2026
   - Fix: move migration to begin before VisitorIdProvider instantiation
   - Fix: installs upgraded from the legacy library on a version before 1.10.0 could hold a different visitor id in storage than in the DataLayer; this is now reconciled once, on the first launch of 1.10.0, to the DataLayer value
 - 1.9.2 Dec 2025

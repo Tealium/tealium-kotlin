@@ -214,6 +214,8 @@ class DispatchRouterTests {
         // shouldQueue is re-run when the queue is flushed, so only a lower bound is deterministic
         coVerify(atLeast = 1, timeout = 1000) {
             validator2.shouldQueue(eventDispatch)
+        }
+        coVerify(exactly = 1, timeout = 1000) {
             validator2.shouldDrop(eventDispatch)
         }
     }

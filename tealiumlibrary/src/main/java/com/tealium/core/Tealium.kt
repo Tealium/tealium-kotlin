@@ -170,7 +170,8 @@ class Tealium private constructor(
      * generated upon first launch, stored persistently, and mirrored into the [dataLayer] under the
      * key "tealium_visitor_id".
      *
-     * The [dataLayer] entry is only a copy; amending it does not change the visitor id. Use
+     * The [dataLayer] entry is only a copy; amending it does not change this value, but it will
+     * override the visitor id sent in event payloads. Avoid writing this key directly. Use
      * [resetVisitorId] to generate a new id, or configure [TealiumConfig.visitorIdentityKey] to
      * have it change with a known identity.
      */
