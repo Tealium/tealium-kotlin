@@ -142,6 +142,12 @@ class Tealium private constructor(
     val dataLayer: DataLayer
         get() = _dataLayer
 
+    init {
+        // requires DataLayer to be available, but must happen before VisitorIdProvider
+        // in order to correctly migrate the VisitorId
+        migratePersistentData()
+    }
+
     /**
      * Object representing the current Tealium session in progress.
      */
@@ -161,10 +167,13 @@ class Tealium private constructor(
 
     /**
      * Unique string that identifies the user, used by other Tealium Services. This value is
-     * generated upon first launch and remains in the [dataLayer] under the key "tealium_visitor_id"
+     * generated upon first launch, stored persistently, and mirrored into the [dataLayer] under the
+     * key "tealium_visitor_id".
      *
-     * Subsequent launches will take this key from the [dataLayer] so amending it there will affect
-     * attribution of events.
+     * The [dataLayer] entry is only a copy; amending it does not change this value, but it will
+     * override the visitor id sent in event payloads. Avoid writing this key directly. Use
+     * [resetVisitorId] to generate a new id, or configure [TealiumConfig.visitorIdentityKey] to
+     * have it change with a known identity.
      */
     val visitorId: String
         get() = visitorIdProvider.currentVisitorId
@@ -188,7 +197,6 @@ class Tealium private constructor(
         ConsentManager(context, eventRouter, librarySettingsManager.librarySettings)
 
     init {
-        migratePersistentData()
         if (sessionManager.isNewSessionOnLaunch) {
             _dataLayer.clearSessionData(session.id)
         }

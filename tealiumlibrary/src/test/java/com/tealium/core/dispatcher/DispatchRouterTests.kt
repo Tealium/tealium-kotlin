@@ -211,8 +211,11 @@ class DispatchRouterTests {
             validator.shouldDrop(eventDispatch)
         }
 
-        coVerify(exactly = 1, timeout = 1000) {
+        // shouldQueue is re-run when the queue is flushed, so only a lower bound is deterministic
+        coVerify(atLeast = 1, timeout = 1000) {
             validator2.shouldQueue(eventDispatch)
+        }
+        coVerify(exactly = 1, timeout = 1000) {
             validator2.shouldDrop(eventDispatch)
         }
     }
@@ -274,8 +277,8 @@ class DispatchRouterTests {
 
         dispatchRouter.track(auditEvent)
 
-        verify(exactly = 1) {
-            // no further routing should happen
+        verify(atLeast = 1, timeout = 1000) {
+            // not dropped, so routing continues to queue validation
             validator.shouldQueue(auditEvent)
         }
     }

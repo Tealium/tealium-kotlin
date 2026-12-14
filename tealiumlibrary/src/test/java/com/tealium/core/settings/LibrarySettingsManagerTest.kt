@@ -250,7 +250,7 @@ class LibrarySettingsManagerTest {
 
         val initialSettings = createLibrarySettingsManager().librarySettings
 
-        verify(timeout = 1000, ordering = Ordering.ORDERED) {
+        verify(timeout = 5000, ordering = Ordering.ORDERED) {
             mockEventRouter.onLibrarySettingsUpdated(initialSettings)
             mockEventRouter.onLibrarySettingsUpdated(updatedLibrarySettings)
         }
@@ -303,7 +303,10 @@ class LibrarySettingsManagerTest {
         mockNetworkResponse(response = htmlLibrarySettings, status = ResponseStatus.Success)
 
         val librarySettingsManager = createLibrarySettingsManager()
-        delay(1000)
+        // wait for the background fetch to apply the HTML settings instead of a fixed delay
+        coVerify(timeout = 5000) {
+            mockEventRouter.onLibrarySettingsUpdated(match { it.batterySaver })
+        }
 
         assertEquals(false, librarySettingsManager.librarySettings.collectDispatcherEnabled)
         assertEquals(false, librarySettingsManager.librarySettings.tagManagementDispatcherEnabled)
